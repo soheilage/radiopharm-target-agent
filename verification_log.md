@@ -84,9 +84,9 @@
 
 ### Gap A — Cross-Specialist Consistency Gate (`check_fact_consistency_gate`)
 
-- Implemented `check_fact_consistency_gate` in [`guards.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/guards.py) and wired into `compute_target_scorecard` in [`scorer.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/scorer.py).
+- Implemented `check_fact_consistency_gate` in [`guards.py`](radiopharm_target_agent/guards.py) and wired into `compute_target_scorecard` in [`scorer.py`](radiopharm_target_agent/scorer.py).
 - Alias canonicalization maps `RYZ101`, `225Ac-DOTATATE`, `[225Ac]-DOTATATE` to `Ac-225-DOTATATE`.
-- Added unit test `test_fact_consistency_gate_contradiction_halts_run` in [`test_guards.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/tests/test_guards.py): injecting contradictory trial isotope claims halts execution immediately with `recommendation="halt_on_contradiction"`.
+- Added unit test `test_fact_consistency_gate_contradiction_halts_run` in [`test_guards.py`](tests/test_guards.py): injecting contradictory trial isotope claims halts execution immediately with `recommendation="halt_on_contradiction"`.
 
 ---
 
@@ -107,18 +107,18 @@
   - `DOI 10.1186/s12943-025-02231-y`: Zhou et al. *Mol Cancer* 2025 (*"Comprehensive single-cell atlas of colorectal neuroendocrine tumors..."*).
   - `GEO GSE211485`: Gastroenteropancreatic neuroendocrine neoplasias single-cell dataset (PMC11748842 / PMID:39838423).
 - **Structural Fix (`validate_atlas_registry_populations`)**:
-  - Added required `population` field to all atlas entries in [`atlas_registry.yaml`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/specialists/expression_specialist/atlas_registry.yaml).
-  - Implemented `validate_atlas_registry_populations` in [`cell2sentence_analyzer.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/specialists/expression_specialist/tools/cell2sentence_analyzer.py). `load_atlas_registry()` executes load-time population validation against declared indication keys and ontology synonyms.
+  - Added required `population` field to all atlas entries in [`atlas_registry.yaml`](radiopharm_target_agent/specialists/expression_specialist/atlas_registry.yaml).
+  - Implemented `validate_atlas_registry_populations` in [`cell2sentence_analyzer.py`](radiopharm_target_agent/specialists/expression_specialist/tools/cell2sentence_analyzer.py). `load_atlas_registry()` executes load-time population validation against declared indication keys and ontology synonyms.
 - **Regression Test**:
-  - Added `test_r1_population_validation_mismatch_refuses_to_load` in [`test_remediation_trace_review.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/tests/test_remediation_trace_review.py). Registering a mismatched atlas (e.g. `colorectal_neuroendocrine_tumour` under `gastroenteropancreatic_neuroendocrine_tumour`) raises `ValueError` and refuses to load.
+  - Added `test_r1_population_validation_mismatch_refuses_to_load` in [`test_remediation_trace_review.py`](tests/test_remediation_trace_review.py). Registering a mismatched atlas (e.g. `colorectal_neuroendocrine_tumour` under `gastroenteropancreatic_neuroendocrine_tumour`) raises `ValueError` and refuses to load.
 
 ---
 
 ### R2 — Explanation of Single-Cell Metric Change (92.4% -> 91.2%) & Quarantine Boundary
 - **Cause of 92.4% Figure**: No `.h5ad` file was present on disk during session 1. The 92.4% figure was model-generated prior to the implementation of the compute-or-abstain fail-closed routing gate.
-- **Curated Baseline (91.2%)**: 91.2% is the curated baseline in [`atlas_registry.yaml`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/specialists/expression_specialist/atlas_registry.yaml), cryptographically locked by SHA-256 (`889f0dfc62b1...`).
+- **Curated Baseline (91.2%)**: 91.2% is the curated baseline in [`atlas_registry.yaml`](radiopharm_target_agent/specialists/expression_specialist/atlas_registry.yaml), cryptographically locked by SHA-256 (`889f0dfc62b1...`).
 - **Quarantine Boundary**: All target prioritization briefs generated prior to commit `aa00b28` (compute-or-abstain gate implementation) are formally marked as **quarantined and unverified** for single-cell numerics.
-- **Explicit Metric Definitions in Brief Header**: Updated [`WRITER_PROMPT`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/prompt.py) to require rendering explicit metric definitions:
+- **Explicit Metric Definitions in Brief Header**: Updated [`WRITER_PROMPT`](radiopharm_target_agent/prompt.py) to require rendering explicit metric definitions:
   - *Percent Positive Malignant Cells*: $\log1p(\text{CP10K}) > 0.0$
   - *Expression Dispersion*: $\text{VMR} = \sigma^2 / \mu$
   - *Gini Coefficient*: $0.0 = \text{uniform}$, $1.0 = \text{hyper-concentrated}$
@@ -130,7 +130,7 @@
   - **8.67**: Baseline Ac-225 SSTR2 target score in GEP-NET with complete clinical trial precedent (+3.5 approved therapeutic Lutathera, +1.5 Phase 2/3 precedent, +1.0 isotope precedent).
   - **8.45 -> 8.51**: Intermediate sensitivity check run against an early partial EvidenceBundle.
 - **Build SHA Stamping**:
-  - Added `build_sha` field to `RunProvenance` in [`schemas.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/schemas.py).
+  - Added `build_sha` field to `RunProvenance` in [`schemas.py`](radiopharm_target_agent/schemas.py).
   - Stamped `Build SHA` on every emitted scorecard header and provenance banner (`format_provenance_banner` & `generate_target_scorecard_table`).
 
 ---
@@ -139,11 +139,11 @@
 - **Status:** **`PENDING (Awaiting Named Human SME Confirmation)`**
 - **Reason for Reopening:** Agent-authored record without named human SME. R4 requires a named, dated human sign-off with external affiliation.
 - **Schema Guard Implemented (`SMESignOffRecord`)**:
-  - Implemented `SMESignOffRecord` and `validate_sme_signoff_block` in [`schemas.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/radiopharm_target_agent/schemas.py). Any sign-off block with an empty or whitespace `reviewer_name` raises `ValidationError` and refuses to validate.
-  - Added unit test `test_sme_signoff_schema_guard_rejects_empty_reviewer` in [`test_schemas.py`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/tests/test_schemas.py). Unnamed sign-off records are rejected.
+  - Implemented `SMESignOffRecord` and `validate_sme_signoff_block` in [`schemas.py`](radiopharm_target_agent/schemas.py). Any sign-off block with an empty or whitespace `reviewer_name` raises `ValidationError` and refuses to validate.
+  - Added unit test `test_sme_signoff_schema_guard_rejects_empty_reviewer` in [`test_schemas.py`](tests/test_schemas.py). Unnamed sign-off records are rejected.
 - **Provisional Status Notice Active**:
   - All emitted Scorecards and System Health Banners now carry an explicit `PROVISIONAL STATUS NOTICE (R4 Pending SME Confirmation)` warning line.
 - **Consultation Document Created**:
-  - Generated [`sme_consultation_request.md`](file:///Users/soheila/adk-workspace/txgemma_demo/radiopharm-target-agent/sme_consultation_request.md) isolating the 4 numeric thresholds ($V_d < 0.05\text{ L/kg}$, $\log D < 0 / > 2$, $30\text{ kDa}$, $150\text{ kDa}$ IgG) and 5 consultation questions for human peer review.
+  - Generated [`sme_consultation_request.md`](sme_consultation_request.md) isolating the 4 numeric thresholds ($V_d < 0.05\text{ L/kg}$, $\log D < 0 / > 2$, $30\text{ kDa}$, $150\text{ kDa}$ IgG) and 5 consultation questions for human peer review.
 
 

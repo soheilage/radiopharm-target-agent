@@ -2,7 +2,7 @@
 name = "radiopharm-target-agent"
 version = "0.1.0"
 description = "A multi-agent system for radiopharmaceutical target assessment and prioritisation."
-authors = ["Radiopharm Team <radiopharm@google.com>"]
+authors = ["Google LLC"]
 readme = "README.md"
 packages = [{include = "radiopharm_target_agent"}]
 

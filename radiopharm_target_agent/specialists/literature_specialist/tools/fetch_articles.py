@@ -1,10 +1,10 @@
-# Copyright 2025 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#     http://www.apache.org/licenses/LICENSE-2.0
+#     https://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -28,7 +28,7 @@ from radiopharm_target_agent.guards import validate_pmid
 from radiopharm_target_agent.schemas import LiteratureFinding, SourceRef
 
 # Setup Entrez authentication & rate limit parameters
-Entrez.email = os.getenv("NCBI_EMAIL", "radiopharm-agent@google.com")
+Entrez.email = os.getenv("NCBI_EMAIL", "your-email@example.com")
 if os.getenv("NCBI_API_KEY"):
     Entrez.api_key = os.getenv("NCBI_API_KEY")
 
